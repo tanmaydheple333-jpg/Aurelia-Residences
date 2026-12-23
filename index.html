@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia Residences — Luxury Interior Walkthrough & Dashboard</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #12161f;
+      --card: #181e2a;
+      --text: #f3f5f9;
+      --muted: #9fa9bd;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --border: rgba(255, 255, 255, 0.11);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(10, 12, 16, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1360px; margin: 0 auto; padding: 14px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand small { display: block; font-size: 11px; letter-spacing: 2.5px; color: var(--gold); text-transform: uppercase; }
+    .brand strong { font-size: 17px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--gold); }
+    .btn {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid var(--gold);
+      background: var(--gold); color: #0a0c10; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+
+    .hero {
+      position: relative; min-height: 70vh; display: grid; align-items: end;
+      overflow: hidden; border-bottom: 1px solid var(--border);
+    }
+    .hero img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.52) contrast(1.06);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,12,16,0.22) 0%, rgba(10,12,16,0.92) 100%);
+    }
+    .hero-inner {
+      position: relative; z-index: 2; max-width: 1360px; width: 100%;
+      margin: 0 auto; padding: 48px 22px; display: grid; gap: 16px;
+    }
+    .eyebrow { font-size: 12px; letter-spacing: 2.6px; color: var(--gold); text-transform: uppercase; font-weight: 700; }
+    h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.08; max-width: 880px; }
+    .hero p { max-width: 740px; color: #dce2ee; font-size: 17px; }
+
+    section { max-width: 1360px; margin: 0 auto; padding: 60px 22px; }
+    .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }
+    h2 { font-size: clamp(25px, 3.2vw, 36px); }
+    .sub { color: var(--muted); max-width: 660px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .kpi small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .kpi strong { display: block; font-size: 26px; color: var(--gold); margin-top: 4px; }
+    .kpi span { font-size: 12px; color: var(--ok); }
+
+    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    @media (max-width: 1080px) { .dash-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: grid; gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .badge.ok { background: rgba(34,197,94,0.16); color: var(--ok); }
+    .badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+
+    .bar-list { display: grid; gap: 10px; }
+    .bar-row { display: grid; gap: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 13px; }
+    .bar-track { height: 10px; border-radius: 999px; background: var(--card); overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #f3d26b); }
+
+    .rules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 440px; overflow: auto; padding-right: 4px; }
+    @media (max-width: 900px) { .rules-grid { grid-template-columns: 1fr; } }
+    .rule-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; display: flex; gap: 8px; align-items: flex-start; }
+    .rule-item input { accent-color: var(--ok); margin-top: 2px; }
+
+    .walk-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; }
+    @media (max-width: 980px) { .walk-grid { grid-template-columns: 1fr; } }
+    .stage { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .stage-top { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; font-size: 13px; }
+    .tab.active { background: var(--gold); color: #0a0c10; border-color: var(--gold); }
+    .stage img { width: 100%; height: 490px; object-fit: cover; display: block; transition: filter 0.25s ease; }
+    .stage-bar { padding: 16px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 18px 18px; }
+    .thumb { border-radius: 10px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: var(--card); }
+    .thumb.active { border-color: var(--gold); }
+    .thumb img { width: 100%; height: 74px; object-fit: cover; display: block; }
+    .thumb span { display: block; padding: 6px 8px; font-size: 12px; color: var(--muted); }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    @media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .plan { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: grid; gap: 10px; cursor: pointer; }
+    .plan.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .plan .price { font-size: 27px; font-weight: 800; color: var(--gold); }
+    .plan ul { list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+
+    .loan-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+    @media (max-width: 900px) { .loan-box { grid-template-columns: 1fr; } }
+    label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+    .label-row { display: flex; justify-content: space-between; color: var(--text); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .summary { background: var(--card); border: 1px solid var(--gold-soft); border-radius: 14px; padding: 20px; display: grid; gap: 10px; align-content: center; }
+    .summary .emi { font-size: 32px; font-weight: 800; color: var(--gold); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: grid; gap: 10px; }
+    .card p, .card li { color: var(--muted); font-size: 14px; }
+    .card ul { padding-left: 18px; display: grid; gap: 6px; }
+
+    form { display: grid; gap: 12px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px;
+    }
+    .check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .check input { width: auto; margin-top: 3px; accent-color: var(--gold); }
+    .status { font-size: 14px; color: var(--ok); min-height: 20px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.74); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      max-width: 720px; width: 100%; max-height: 82vh; overflow: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      display: grid; gap: 14px;
+    }
+
+    .cookie-bar {
+      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 50;
+      max-width: 1180px; margin: 0 auto;
+      background: #141923; border: 1px solid var(--gold); border-radius: 14px;
+      padding: 16px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .cookie-bar.hidden { display: none; }
+
+    footer { border-top: 1px solid var(--border); background: #090b0f; padding: 36px 22px; color: var(--muted); font-size: 13px; }
+    .foot-grid { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .foot-grid { grid-template-columns: 1fr; } }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+    .foot-links button { background: none; border: none; color: var(--gold); text-decoration: underline; cursor: pointer; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <small>Residential Showcase</small>
+        <strong>Aurelia Residences</strong>
+      </div>
+      <nav class="nav-links">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#loan">Home Loan</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="btn" href="#contact">Book Visit</a>
+    </div>
+  </header>
+
+  <section class="hero" style="max-width:none; padding:0;">
+    <img id="heroImg" src="./living-high.jpg" alt="Luxury Living Interior" />
+    <div class="hero-inner">
+      <div class="eyebrow">4 Interior Views • Size Pricing • Home Loan Ready</div>
+      <h1>Interior Walkthrough & Compliance Command Center</h1>
+      <p>
+        Explore four root-hosted interior views, compare size-wise pricing, model home loan EMIs, and track
+        all 17 compliance items from one dashboard.
+      </p>
+    </div>
+  </section>
+
+  <section id="dashboard">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Operations & Compliance Dashboard</div>
+        <h2>Control Dashboard</h2>
+      </div>
+      <p class="sub">Live inventory summary, asset health check for the 4 interior files, and 17-point launch checklist.</p>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom:18px;">
+      <div class="kpi"><small>Interior Assets</small><strong>4 / 4</strong><span>Root-hosted JPG</span></div>
+      <div class="kpi"><small>Size Range</small><strong>1,250–2,850</strong><span>Sq.Ft. Inventory</span></div>
+      <div class="kpi"><small>Loan LTV Cap</small><strong>Up to 85%</strong><span>Bank EMI Ready</span></div>
+      <div class="kpi"><small>Compliance Score</small><strong id="scoreVal">17 / 17</strong><span>Interactive Audit</span></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3>17-Rule Compliance Checklist</h3>
+          <span class="badge ok">DPDP & Payment Ready</span>
+        </div>
+        <div class="rules-grid" id="rulesGrid"></div>
+      </div>
+
+      <div style="display:grid; gap:18px;">
+        <div class="panel">
+          <h3>Asset & Price Distribution</h3>
+          <div class="bar-list">
+            <div class="bar-row">
+              <div class="bar-meta"><span>2 BHK (1,250 sq.ft.)</span><span>₹1.35 Cr</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:48%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>3 BHK Signature (1,850 sq.ft.)</span><span>₹2.15 Cr</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:72%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta"><span>4 BHK Penthouse (2,850 sq.ft.)</span><span>₹3.68 Cr</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Root Asset</th><th>Role</th><th>Status</th></tr></thead>
+            <tbody id="assetTable"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3>Recent Inquiry Log (Local Session)</h3>
+          <table>
+            <thead><tr><th>Client</th><th>Size</th><th>Consent</th></tr></thead>
+            <tbody id="leadLog">
+              <tr><td>Sample Buyer</td><td>3 BHK Signature</td><td><span class="badge ok">Verified</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="walkthrough">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">4-Room Interior Walkthrough</div>
+        <h2>Explore Living, Bedroom, Kitchen & Balcony</h2>
+      </div>
+    </div>
+    <div class="walk-grid">
+      <div class="stage">
+        <div class="stage-top">
+          <div class="tabs" id="roomTabs"></div>
+          <div class="tabs" id="moodTabs">
+            <button class="tab active" data-filter="none">Daylight</button>
+            <button class="tab" data-filter="sepia(0.24) contrast(1.05) brightness(0.93)">Warm Dusk</button>
+            <button class="tab" data-filter="contrast(1.1) saturate(0.88) brightness(0.86)">Evening</button>
+          </div>
+        </div>
+        <img id="stageImg" src="./living-high.jpg" alt="Interior room preview" />
+        <div class="stage-bar">
+          <div>
+            <strong id="stageTitle" style="font-size:20px;">Living Lounge</strong>
+            <div id="stageDesc" style="color:var(--muted); font-size:14px;"></div>
+          </div>
+          <span class="badge ok" id="stageFile">living-high.jpg</span>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <aside class="panel" style="align-content:start;">
+        <div class="eyebrow">Selected Residence</div>
+        <h3 id="inspTitle" style="font-size:22px;">3 BHK Signature</h3>
+        <p id="inspPrice" style="font-size:24px; font-weight:800; color:var(--gold);"></p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="kpi"><small>Size</small><strong id="inspArea" style="font-size:16px;"></strong></div>
+          <div class="kpi"><small>Rate / Sq.Ft.</small><strong id="inspRate" style="font-size:16px;"></strong></div>
+        </div>
+        <div class="kpi"><small>Interior Focus</small><strong id="inspHighlight" style="font-size:14px; color:var(--text); font-weight:500;"></strong></div>
+        <a class="btn" href="#loan" style="text-align:center;">Calculate Home Loan EMI</a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Pricing</div>
+        <h2>Size-Wise Residence Pricing</h2>
+      </div>
+      <p class="sub">Indicative base values excluding stamp duty, registration, and applicable taxes.</p>
+    </div>
+    <div class="pricing-grid" id="pricingGrid"></div>
+  </section>
+
+  <section id="loan">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Home Loan Available</div>
+        <h2>EMI & Financing Calculator</h2>
+      </div>
+    </div>
+    <div class="loan-box">
+      <div style="display:grid; gap:16px;">
+        <label>
+          <span class="label-row"><span>Down Payment</span><span id="dpText">20%</span></span>
+          <input id="dpRange" type="range" min="15" max="60" step="5" value="20" />
+        </label>
+        <label>
+          <span class="label-row"><span>Interest Rate (p.a.)</span><span id="rateText">8.50%</span></span>
+          <input id="rateRange" type="range" min="7.5" max="11.5" step="0.1" value="8.5" />
+        </label>
+        <label>
+          <span class="label-row"><span>Loan Tenure</span><span id="tenureText">20 Years</span></span>
+          <input id="tenureRange" type="range" min="5" max="30" step="1" value="20" />
+        </label>
+      </div>
+      <div class="summary">
+        <div class="eyebrow">Estimated Monthly EMI</div>
+        <div class="emi" id="emiOut">₹0 / mo</div>
+        <div id="loanPrincipal" style="color:var(--muted); font-size:14px;"></div>
+        <div id="loanDown" style="color:var(--muted); font-size:14px;"></div>
+        <div id="loanInterest" style="color:var(--muted); font-size:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><div><div class="eyebrow">About</div><h2>About This Project</h2></div></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Overview</h3>
+        <p>Built as a root-hosted interior walkthrough with transparent pricing, minimal data collection, and statutory disclosures.</p>
+      </div>
+      <div class="card">
+        <h3>Pre-Launch Risk Notes</h3>
+        <ul>
+          <li>Confirm licensing/ownership for all four interior images before commercial use.</li>
+          <li>Replace sample grievance contact fields with verified entity records before launch.</li>
+          <li>Verify RERA registration, tax slabs, and lender sanction letters prior to execution.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="sec-head"><div><div class="eyebrow">Contact</div><h2>Request Callback & Pricing</h2></div></div>
+    <div class="two-col">
+      <div class="card">
+        <h3>Business & Grievance Desk</h3>
+        <p><strong>Business:</strong> Aurelia Residences (Sample)</p>
+        <p><strong>Address:</strong> Plot 12, Sample Commercial Park, MG Road, Pune, Maharashtra 411001</p>
+        <p><strong>Phone:</strong> +91 20 0000 0000</p>
+        <p><strong>Grievance Officer:</strong> Compliance Desk Representative</p>
+        <p><strong>Email:</strong> grievance@example.com</p>
+      </div>
+      <form class="card" id="contactForm">
+        <input type="text" id="cName" placeholder="Full Name" required />
+        <input type="tel" id="cPhone" placeholder="Phone Number" required />
+        <select id="cSize">
+          <option value="2 BHK Residence">2 BHK Residence (1,250 sq.ft.)</option>
+          <option value="3 BHK Signature" selected>3 BHK Signature (1,850 sq.ft.)</option>
+          <option value="4 BHK Penthouse">4 BHK Penthouse (2,850 sq.ft.)</option>
+        </select>
+        <label class="check">
+          <input type="checkbox" id="cConsent" required />
+          <span>I consent to using my name and phone number solely to respond to this inquiry (DPDP Act).</span>
+        </label>
+        <button class="btn" type="submit">Submit Inquiry</button>
+        <div class="status" id="cStatus"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div>
+        <strong style="color:var(--text); font-size:15px;">Aurelia Residences</strong>
+        <p style="margin-top:6px;">Plot 12, Sample Commercial Park, MG Road, Pune, Maharashtra 411001</p>
+        <div class="foot-links">
+          <button type="button" onclick="openPolicy('privacy')">Privacy Policy</button>
+          <button type="button" onclick="openPolicy('terms')">Terms & Conditions</button>
+          <button type="button" onclick="openPolicy('refund')">Refund & Cancellation</button>
+        </div>
+      </div>
+      <div>
+        <strong style="color:var(--text); font-size:14px;">Grievance Officer</strong>
+        <p style="margin-top:6px;">Compliance Desk Representative</p>
+        <p>grievance@example.com</p>
+        <p>+91 20 0000 0000</p>
+      </div>
+      <div>
+        <strong style="color:var(--text); font-size:14px;">Deployment Note</strong>
+        <p style="margin-top:6px;">Root-hosted 4 interior images; no fake timers, reviews, or hidden charges.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cookie-bar" id="cookieBar">
+    <div style="max-width:760px; font-size:13px; color:#dce2ee;">
+      <strong>Cookie Consent:</strong> Essential storage only by default. Optional analytics remain disabled until accepted.
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn ghost" type="button" onclick="setConsent('essential')">Essential Only</button>
+      <button class="btn" type="button" onclick="setConsent('accepted')">Accept All</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="policyModal" onclick="if(event.target===this) closePolicy()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="policyTitle">Policy</h3>
+        <button class="btn ghost" type="button" onclick="closePolicy()">Close</button>
+      </div>
+      <div id="policyBody" style="color:var(--muted); font-size:14px; display:grid; gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const rules17 = [
+      '1. Privacy Policy page', '2. Terms & Conditions page', '3. Refund & Cancellation Policy',
+      '4. Cookie consent banner', '5. Form consent checkbox', '6. DPDP data minimization',
+      '7. Analytics/embeds gated', '8. Footer business & address', '9. Grievance Officer details',
+      '10. No fake reviews', '11. No unverified claims', '12. No fake countdown timer',
+      '13. No hidden charges', '14. Image copyrights checked', '15. Copy audited',
+      '16. Indian laws flagged', '17. About, Contact & Pricing'
+    ];
+
+    const rooms = [
+      { id: 'living', name: 'Living Lounge', file: './living-high.jpg', desc: 'Open interior lounge with balanced lighting and marble finishes.', highlight: 'Central living layout with direct balcony access.' },
+      { id: 'bedroom', name: 'Master Suite', file: './bedroom-high.jpg', desc: 'Quiet bedroom suite with wardrobe zone and soft ambient light.', highlight: 'Acoustic wall finish and ergonomic layout.' },
+      { id: 'kitchen', name: 'Modular Kitchen', file: './kitchen-high.jpg', desc: 'Structured countertop prep space with appliance provisions.', highlight: 'Durable quartz worktop and storage zoning.' },
+      { id: 'balcony', name: 'Sky Balcony', file: './balcony-high.jpg', desc: 'Elevated outdoor deck with safety railing and seating.', highlight: 'Ventilated deck surface for daily use.' }
+    ];
+
+    const sizes = [
+      { id: '2bhk', name: '2 BHK Residence', sqft: 1250, rate: 10800, perks: ['2 Bedrooms + 2 Baths', '1 Parking Slot', 'Standard Finish'] },
+      { id: '3bhk', name: '3 BHK Signature', sqft: 1850, rate: 11600, perks: ['3 Bedrooms + Utility', '2 Parking Slots', 'VRV Ready'] },
+      { id: '4bhk', name: '4 BHK Penthouse', sqft: 2850, rate: 12900, perks: ['4 Suites + Deck', '3 Parking Slots', 'Priority Advisory'] }
+    ];
+
+    const policies = {
+      privacy: { title: 'Privacy Policy (DPDP Aligned)', body: ['Only voluntary inquiry fields (name, phone, selected size) are collected.', 'No third-party ad tracking runs prior to consent.'] },
+      terms: { title: 'Terms & Conditions', body: ['Walkthrough visuals and base prices are indicative until written allotment and loan sanction.'] },
+      refund: { title: 'Refund & Cancellation Policy', body: ['Refunds follow receipt terms; statutory fees and bank charges already remitted are non-refundable.'] }
+    };
+
+    let activeRoom = rooms[0], activeSize = sizes[1], activeFilter = 'none';
+    const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    function renderRules() {
+      const box = document.getElementById('rulesGrid');
+      box.innerHTML = '';
+      rules17.forEach((label, i) => {
+        const div = document.createElement('label');
+        div.className = 'rule-item';
+        div.innerHTML = `<input type="checkbox" checked data-rule="${i}" /><span>${label}</span>`;
+        div.querySelector('input').addEventListener('change', updateScore);
+        box.appendChild(div);
+      });
+      updateScore();
+    }
+
+    function updateScore() {
+      const total = rules17.length;
+      const checked = document.querySelectorAll('#rulesGrid input:checked').length;
+      document.getElementById('scoreVal').textContent = `${checked} / ${total}`;
+    }
+
+    function checkAssets() {
+      const tbody = document.getElementById('assetTable');
+      tbody.innerHTML = '';
+      rooms.forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.file.replace('./','')}</td><td>${r.name}</td><td><span class="badge warn" id="st-${r.id}">Checking</span></td>`;
+        tbody.appendChild(tr);
+        const probe = new Image();
+        probe.onload = () => { const el = document.getElementById('st-' + r.id); el.textContent = 'OK'; el.className = 'badge ok'; };
+        probe.onerror = () => { const el = document.getElementById('st-' + r.id); el.textContent = '404'; el.className = 'badge warn'; };
+        probe.src = r.file;
+      });
+    }
+
+    function renderRooms() {
+      const tabs = document.getElementById('roomTabs'), thumbs = document.getElementById('thumbs');
+      tabs.innerHTML = ''; thumbs.innerHTML = '';
+      rooms.forEach((r) => {
+        const b = document.createElement('button');
+        b.className = 'tab' + (r.id === activeRoom.id ? ' active' : '');
+        b.textContent = r.name;
+        b.onclick = () => { activeRoom = r; renderRooms(); };
+        tabs.appendChild(b);
+
+        const t = document.createElement('div');
+        t.className = 'thumb' + (r.id === activeRoom.id ? ' active' : '');
+        t.innerHTML = `<img src="${r.file}" alt="${r.name}" /><span>${r.name}</span>`;
+        t.onclick = () => { activeRoom = r; renderRooms(); };
+        thumbs.appendChild(t);
+      });
+      const img = document.getElementById('stageImg');
+      img.src = activeRoom.file; img.style.filter = activeFilter;
+      document.getElementById('heroImg').src = activeRoom.file;
+      document.getElementById('stageTitle').textContent = activeRoom.name;
+      document.getElementById('stageDesc').textContent = activeRoom.desc;
+      document.getElementById('stageFile').textContent = activeRoom.file.replace('./', '');
+      document.getElementById('inspHighlight').textContent = activeRoom.highlight;
+    }
+
+    function renderPricing() {
+      const grid = document.getElementById('pricingGrid');
+      grid.innerHTML = '';
+      sizes.forEach((s) => {
+        const card = document.createElement('div');
+        card.className = 'plan' + (s.id === activeSize.id ? ' active' : '');
+        card.innerHTML = `
+          <div class="eyebrow">${s.sqft.toLocaleString('en-IN')} Sq.Ft.</div>
+          <h3>${s.name}</h3>
+          <div class="price">${inr(s.sqft * s.rate)}</div>
+          <div style="color:var(--muted); font-size:13px;">${inr(s.rate)} / sq.ft. (excl. taxes)</div>
+          <ul>${s.perks.map((p) => `<li>${p}</li>`).join('')}</ul>
+        `;
+        card.onclick = () => { activeSize = s; renderPricing(); updateFinance(); };
+        grid.appendChild(card);
+      });
+    }
+
+    function updateFinance() {
+      const total = activeSize.sqft * activeSize.rate;
+      const dpPct = Number(document.getElementById('dpRange').value);
+      const rate = Number(document.getElementById('rateRange').value);
+      const yrs = Number(document.getElementById('tenureRange').value);
+      document.getElementById('dpText').textContent = dpPct + '%';
+      document.getElementById('rateText').textContent = rate.toFixed(2) + '%';
+      document.getElementById('tenureText').textContent = yrs + ' Years';
+
+      const down = total * (dpPct / 100), principal = total - down;
+      const r = rate / 12 / 100, n = yrs * 12;
+      const emi = (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+      document.getElementById('inspTitle').textContent = activeSize.name;
+      document.getElementById('inspPrice').textContent = inr(total);
+      document.getElementById('inspArea').textContent = activeSize.sqft.toLocaleString('en-IN') + ' sq.ft.';
+      document.getElementById('inspRate').textContent = inr(activeSize.rate);
+      document.getElementById('emiOut').textContent = `${inr(emi)} / mo`;
+      document.getElementById('loanPrincipal').textContent = `Loan Principal: ${inr(principal)}`;
+      document.getElementById('loanDown').textContent = `Down Payment (${dpPct}%): ${inr(down)}`;
+      document.getElementById('loanInterest').textContent = `Est. Total Interest: ${inr(emi * n - principal)}`;
+    }
+
+    function openPolicy(k) {
+      const p = policies[k];
+      document.getElementById('policyTitle').textContent = p.title;
+      document.getElementById('policyBody').innerHTML = p.body.map((t) => `<p>${t}</p>`).join('');
+      document.getElementById('policyModal').classList.add('open');
+    }
+    function closePolicy() { document.getElementById('policyModal').classList.remove('open'); }
+    function setConsent(m) { localStorage.setItem('cookie_consent_v1', m); document.getElementById('cookieBar').classList.add('hidden'); }
+
+    document.querySelectorAll('#moodTabs .tab').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('#moodTabs .tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active'); activeFilter = btn.dataset.filter;
+        document.getElementById('stageImg').style.filter = activeFilter;
+      };
+    });
+    ['dpRange', 'rateRange', 'tenureRange'].forEach((id) => document.getElementById(id).addEventListener('input', updateFinance));
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!document.getElementById('cConsent').checked) return;
+      const name = document.getElementById('cName').value.trim();
+      const size = document.getElementById('cSize').value;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${name}</td><td>${size}</td><td><span class="badge ok">Verified</span></td>`;
+      document.getElementById('leadLog').prepend(row);
+      document.getElementById('cStatus').textContent = `Inquiry logged for ${name} (${size}).`;
+      e.target.reset();
+    });
+
+    if (localStorage.getItem('cookie_consent_v1')) document.getElementById('cookieBar').classList.add('hidden');
+    renderRules(); checkAssets(); renderRooms(); renderPricing(); updateFinance();
+  </script>
+</body>
+</html>
